@@ -558,6 +558,7 @@ pub use canvas::proto_canvas;
 pub use canvas::render_worker;
 use canvas::selection_spacing;
 pub use canvas::stamp_wheel;
+pub use canvas::task_pins;
 pub use canvas::variant_add;
 pub use canvas::widget_bar;
 pub use dialogs::branch_ui;
@@ -908,6 +909,7 @@ pub struct UiState {
     /// on the right, the Design panel on the left, popovers beside it on its right.
     pub mirrored: bool,
     pub comments: comments::CommentUi,
+    pub task_pins: task_pins::TaskPinUi,
     pub versions: versions::VersionUi,
     /// The branch review dialog, while open.
     pub branch_review: Option<branch_ui::ReviewView>,
@@ -1109,6 +1111,7 @@ impl Default for UiState {
             narrow: false,
             mirrored: false,
             comments: comments::CommentUi::default(),
+            task_pins: task_pins::TaskPinUi::default(),
             versions: versions::VersionUi::default(),
             branch_review: None,
             version_compare: None,

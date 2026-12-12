@@ -30,15 +30,18 @@ From the card / `payload` field created by Create task:
 3. `select.set` with the selection ids from the card (skip unknowns).
 4. Optionally `inspect.designContext` again.
 5. Apply edits with the usual engine commands (`node.set`, `layout.*`, …).
-6. `comment.add` near the selection (or page) with the agent's summary; replies
-   with `comment.reply`. Comments signed by an MCP agent show as **Agent** in
-   the browser.
-7. Update the board card: done / failed + optional comment id.
+6. Read new user corrections from `GET /api/tasks/{id}` → `messages` (role
+   `user` after the brief). Reply with
+   `POST /api/tasks/{id}/messages` `{role:"agent", text, author}` and
+   `PATCH` status when done.
+7. Optionally `task.pin.list` / `task.pin.set` with `messages` so live peers see
+   the agent reply in the pin without waiting for Refresh.
 
 ## Browser visibility
 
-People with the file open over `wss://` see live layer edits and Agent comments.
-There is no Agent chat tab in WASM; do not rely on desktop-only presence UI.
+People with the file open over `wss://` see live layer edits and synced task
+pins (document plugin data `org.figcraft.tasks`). There is no Agent chat tab in
+WASM; do not rely on desktop-only presence UI.
 
 ## Failure
 

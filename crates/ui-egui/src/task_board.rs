@@ -1,5 +1,5 @@
 //! Deliver `task.create` payloads from the browser (same-origin fetch). Desktop posts inside the
-//! engine; WASM returns `deliver: true` and this module finishes the POST.
+//! engine; WASM returns `deliver: true` and this module finishes the POST, then places a task pin.
 
 use serde_json::Value;
 
@@ -14,7 +14,7 @@ pub fn after_create(app: &mut FigApp, out: &Value) {
         }
         let Some(url) = out.get("url").and_then(|v| v.as_str()).map(str::to_owned) else { return };
         let Some(payload) = out.get("payload").cloned() else { return };
-        let pin = out.get("pinComment").and_then(|v| v.as_bool()).unwrap_or(true);
+        let pin = out.get("pin").and_then(|v| v.as_bool()).or_else(|| out.get("pinComment").and_then(|v| v.as_bool())).unwrap_or(true);
         let text = payload.get("text").and_then(|v| v.as_str()).unwrap_or("").to_owned();
         let anchor = payload
             .get("selection")
@@ -36,6 +36,7 @@ pub fn after_create(app: &mut FigApp, out: &Value) {
 pub fn poll(app: &mut FigApp, ctx: &egui::Context) {
     #[cfg(target_arch = "wasm32")]
     {
+        use crate::i18n::tr;
         if !matches!(app.ui.task_post, Some(TaskPost::Sending)) {
             return;
         }
@@ -44,16 +45,25 @@ pub fn poll(app: &mut FigApp, ctx: &egui::Context) {
         app.ui.task_post = None;
         match result {
             Ok(body) => {
-                app.toast(crate::tr("Task created"));
-                if let Some((anchor, text, board_id)) = body.pin {
-                    let mut msg = format!("Task: {text}");
-                    if let Some(id) = board_id.filter(|s| !s.is_empty()) {
-                        msg.push_str(&format!("\nBoard: {id}"));
+                app.toast(tr("Task created"));
+                if let Some((anchor, text, board_id, status, url, messages)) = body.pin {
+                    let mut params = serde_json::json!({
+                        "title": text,
+                        "ids": [anchor.to_string()],
+                        "anchor": true,
+                        "boardId": board_id.unwrap_or_default(),
+                        "status": status.unwrap_or_else(|| "open".into()),
+                    });
+                    if let Some(u) = url {
+                        params["url"] = serde_json::json!(u);
                     }
-                    let _ = app.run("comment.add", serde_json::json!({"anchor": anchor.to_string(), "text": msg, "x": 0.0, "y": 0.0}));
+                    if let Some(msgs) = messages {
+                        params["messages"] = msgs;
+                    }
+                    let _ = app.run("task.pin.add", params);
                 }
             }
-            Err(e) => app.toast(format!("{}: {e}", crate::tr("Couldn't create the task"))),
+            Err(e) => app.toast(format!("{}: {e}", tr("Couldn't create the task"))),
         }
     }
     #[cfg(not(target_arch = "wasm32"))]
@@ -78,8 +88,9 @@ mod browser {
     use wasm_bindgen_futures::JsFuture;
     use web_sys::{Request, RequestInit, RequestMode, Response};
 
-    struct Done {
-        pin: Option<(NodeId, String, Option<String>)>,
+    pub(super) struct Done {
+        /// anchor, title, board_id, status, url, messages
+        pub(super) pin: Option<(NodeId, String, Option<String>, Option<String>, Option<String>, Option<Value>)>,
     }
 
     static RESULT: Mutex<Option<Result<Done, String>>> = Mutex::new(None);
@@ -97,7 +108,10 @@ mod browser {
             let stored = match outcome {
                 Ok(body) => {
                     let board_id = body.get("id").and_then(|v| v.as_str()).map(str::to_owned);
-                    let pin = if pin { anchor.map(|a| (a, text, board_id)) } else { None };
+                    let status = body.get("status").and_then(|v| v.as_str()).map(str::to_owned);
+                    let link = body.get("url").and_then(|v| v.as_str()).map(str::to_owned);
+                    let messages = body.get("messages").cloned();
+                    let pin = if pin { anchor.map(|a| (a, text, board_id, status, link, messages)) } else { None };
                     Ok(Done { pin })
                 }
                 Err(e) => Err(e),

@@ -34,6 +34,7 @@ mod section_tone;
 pub mod shader_code;
 pub mod shared;
 pub mod styles;
+pub mod task_pin;
 #[cfg(feature = "test-support")]
 pub mod test_support;
 pub mod text;
@@ -68,6 +69,7 @@ pub use section_tone::{SECTION_COLORS, section_dark_tone};
 pub use shader_code::*;
 pub use shared::Shared;
 pub use styles::*;
+pub use task_pin::{TASK_PIN_PLUGIN, TaskPin, TaskPinMessage, messages_from_board};
 pub use text::*;
 pub use vector::*;
 pub use vector_faces::Face;

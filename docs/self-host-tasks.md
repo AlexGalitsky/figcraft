@@ -3,7 +3,8 @@
 One machine runs the collaboration server, the browser editor, a same-origin
 task bridge, and your AI worker with `figcraft-cli mcp`. People edit in the
 browser; the agent joins the **same** server-hosted file over MCP (not the
-browser tab — WASM has no MCP) and writes comments that sync live.
+browser tab — WASM has no MCP). Create task places a **task pin** on the canvas
+(synced through the live file) and the agent can update the board status the pin shows.
 
 ## Deploy (dedicated machine)
 
@@ -83,7 +84,14 @@ share). The agent needs that link (or an equivalent from your board) to join.
 | Id | Role |
 |---|---|
 | `pref.taskBoardUrl` | `{url?}` — empty clears; omit resets to `/api/tasks` |
-| `task.create` | `{text, ids?, pinComment?}` → posts the payload |
+| `task.create` | `{text, ids?, pin?}` → posts the payload; default `pin: true` places a synced task pin |
+| `task.pin.add` / `list` / `set` / `remove` / `refresh` / `reply` | Canvas markers + thread in document plugin data (`org.figcraft.tasks`); sync via figcraft-server |
+
+Click a diamond pin for the thread (user briefs / corrections and agent replies).
+**Refresh** GETs `{taskBoardUrl}/{boardId}`; **Send** POSTs
+`{taskBoardUrl}/{boardId}/messages` with `{role:"user", text}` so the agent can
+pick up a correction. Agent replies land on the board (`role:"agent"`) and pull
+into the pin on refresh (or `task.pin.set` with `messages`).
 
 ## Agent worker
 
@@ -92,9 +100,8 @@ Your worker listens to the task board (HTTP or MCP). For each new card:
 1. Read `text`, `selection`, `file.editLink` (or the link you stored when creating the card).
 2. Through FigCraft MCP: `collab.join` with the edit link → wait until live →
    `node.select` / `inspect.designContext` as needed → apply edits →
-   `comment.add` (and `comment.reply`) with the summary. Agent-signed comments
-   show an **Agent** label in the browser.
-3. Mark the card done/failed on the board.
+   optionally `task.pin.set` / board PATCH so the pin’s status updates for everyone in the session.
+3. Mark the card done/failed on the board (`PATCH /api/tasks/{id}` on the mock).
 
 See [agent-worker.md](../packaging/task-bridge/agent-worker.md) for a step list
 and example tool calls.
@@ -106,12 +113,12 @@ Manual checklist (no automated e2e in CI for the full loop):
 1. Open `https://HOST/app/` and a shared file (team list or `#join=`).
 2. Select a layer → Create task… → submit.
 3. Confirm a card appears on the board with selection ids and tech JSON.
-4. Run the agent; confirm layers change in the browser and an Agent comment appears.
-5. Engine unit coverage: `cargo test -p figcraft-engine task::` (payload, prefs, refusals).
+4. Confirm a task pin appears on the selection; open it and check the board id.
+5. Run the agent; confirm layers change in the browser and the pin status can be refreshed.
+6. Engine unit coverage: `cargo test -p figcraft-engine task::` (payload, prefs, pins, refusals).
 
 ## Limits
 
 - Browser WASM has no MCP, Agent tab, or TCP control channel.
-- Agent presence avatars (Follow agent) are desktop attach only; use comments for
-  browser-visible agent text.
+- Agent presence avatars (Follow agent) are desktop attach only; task pins sync through the live file for everyone in the session.
 - Do not put publishing keys in public HTML.

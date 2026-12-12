@@ -42,6 +42,7 @@ pub mod board_connect;
 pub mod board_facilitate;
 pub mod board_fit;
 pub mod comments;
+pub mod task_pins;
 pub(crate) mod crop_bar;
 pub mod cursors;
 pub mod frame_add;
@@ -739,6 +740,7 @@ pub fn show(app: &mut FigApp, ui: &mut Ui, worker: &mut Worker) {
     crate::frame_add::show(app, &ctx);
     crate::selection_spacing::draw(app, &painter);
     crate::comments::draw(app, &painter);
+    crate::task_pins::draw(app, &painter);
     crate::live_text::draw(app, &painter);
     crate::live::draw(app, &painter, &ctx);
     crate::live::agent::draw(app, &painter, &ctx);
@@ -747,6 +749,7 @@ pub fn show(app: &mut FigApp, ui: &mut Ui, worker: &mut Worker) {
     let banners = rect.with_min_y(rect.min.y + crate::live::connection_banner(app, &ctx, rect));
     crate::live::spotlight_banner(app, &ctx, banners);
     crate::comments::popovers(app, &ctx);
+    crate::task_pins::popovers(app, &ctx);
     crate::versions::preview_banner(app, &ctx, banners);
     crate::place_queue::banner(app, &ctx, banners);
     crate::branch_ui::banner(app, &ctx, banners);
