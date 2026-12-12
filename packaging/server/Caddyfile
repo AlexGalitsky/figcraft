@@ -55,6 +55,11 @@ figcraft.example.com {
 # 		file_server
 # 	}
 #
+# 	# Create task bridge (packaging/task-bridge/): same-origin POST /api/tasks → your board.
+# 	# handle /api/tasks* {
+# 	# 	reverse_proxy 127.0.0.1:8787
+# 	# }
+#
 # 	handle {
 # 		reverse_proxy 127.0.0.1:47900
 # 	}

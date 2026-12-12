@@ -52,6 +52,10 @@ A site served beside its own `figcraft-server` can name it in `index.html`:
 address without a query). The page then uses it as the server for online sharing, join codes and
 the server's team list (Home ▸ Online), without anyone setting it in Preferences.
 
+For Create task… (selection → task board → AI agent on the same host), also set
+`<meta name="figcraft-task-url" content="/api/tasks">` and the bridge in
+[`packaging/task-bridge`](../task-bridge/); see [`docs/self-host-tasks.md`](../../docs/self-host-tasks.md).
+
 Add `<meta name="figcraft-workspace" content="on">` beside it to make the page a workspace on that
 server: it opens on Home ▸ Online instead of a blank file, and every file made or opened in it
 (a new design, a file from the computer, one kept from a stopped page) is published to the server

@@ -36,6 +36,7 @@ fn menu_entries_collect_required_arguments_before_running() {
     let mut ui = Ui::new(Session::new());
     for (id, expected) in [
         ("text.link", MenuInput::Link(String::new())),
+        ("task.create", MenuInput::CreateTask(String::new())),
         ("vector.offset", MenuInput::Offset(0.0)),
         ("vector.simplify", MenuInput::Simplify(SIMPLIFY_DEFAULT)),
         ("object.moveToPage", MenuInput::MoveToPage),

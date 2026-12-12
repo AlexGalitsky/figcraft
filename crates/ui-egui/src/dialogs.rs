@@ -363,6 +363,29 @@ pub fn show(app: &mut FigApp, ctx: &Context) {
                 }
                 ui.add_space(8.0);
                 ui.horizontal(|ui| {
+                    ui.label(tr("Task board URL"));
+                    let name = tr("Task board URL");
+                    if let Some(url) =
+                        crate::widgets::text_field_named(ui, egui::Id::unique("pref_task_board_url"), &prefs.task_board_url, 220.0, name)
+                    {
+                        app.run("pref.taskBoardUrl", json!({"url": url}));
+                    }
+                    let usual = prefs.task_board_url == figcraft_engine::DEFAULT_TASK_BOARD_URL;
+                    if crate::widgets::button(ui, tr("Reset"), false, !usual).on_hover_text(tr("Back to /api/tasks")).clicked() {
+                        app.run("pref.taskBoardUrl", json!({}));
+                    }
+                });
+                if prefs.task_board_url.is_empty() {
+                    crate::widgets::label(ui, tr("Create task is off until a board URL is set."), t.text_secondary);
+                } else {
+                    crate::widgets::label(
+                        ui,
+                        tr("Create task… posts the selection and brief here (same-origin path or http(s) URL)."),
+                        t.text_secondary,
+                    );
+                }
+                ui.add_space(8.0);
+                ui.horizontal(|ui| {
                     ui.label(tr("Nudge amount"));
                     let mut small = prefs.nudge_small;
                     let mut big = prefs.nudge_big;

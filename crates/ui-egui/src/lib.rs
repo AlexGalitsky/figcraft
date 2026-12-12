@@ -44,6 +44,7 @@ pub mod present;
 pub mod restore;
 pub mod shortcuts;
 pub mod tabs;
+mod task_board;
 pub mod theme;
 pub mod toolbar;
 pub mod ui_scale;
@@ -733,6 +734,8 @@ pub struct UiState {
     pub agent_settings: bool,
     /// A menu command that needs a value before the engine can run it.
     pub menu_input: Option<dialogs::MenuInput>,
+    /// Browser `task.create` POST in flight ([`task_board`]).
+    pub task_post: Option<task_board::TaskPost>,
     /// File ▸ Rename: the file name in the left panel starts its inline rename on the next frame.
     pub rename_file: bool,
     /// What the interface size drew last frame and whether the window held it back. Set by
@@ -1014,6 +1017,7 @@ impl Default for UiState {
             preferences: false,
             agent_settings: false,
             menu_input: None,
+            task_post: None,
             rename_file: false,
             ui_scale: ui_scale::plan(1.0, None, None),
             shortcuts_panel: false,

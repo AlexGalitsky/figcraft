@@ -108,6 +108,10 @@ pub fn start() {
                     if let Some(server) = page_server {
                         session.prefs.publish_server = server;
                     }
+                    // Same-origin task bridge for Create task… (`docs/self-host-tasks.md`).
+                    if let Some(url) = page_meta("figcraft-task-url").filter(|u| figcraft_engine::cmd::task::task_board_url_ok(u.trim())) {
+                        session.prefs.task_board_url = url.trim().to_string();
+                    }
                     crate::kept::restore_name(&mut session, local_storage().and_then(|s| s.get_item(NAME_KEY).ok().flatten()));
                     crate::kept::restore_timer_music(&mut session, local_storage().and_then(|s| s.get_item(MUSIC_KEY).ok().flatten()));
                     crate::kept::restore_follow_spotlight(

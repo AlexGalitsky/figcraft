@@ -4,6 +4,8 @@ use super::{Context, FigApp, Tokens, i18n, json, tr, window};
 #[derive(Clone, Debug, PartialEq)]
 pub enum MenuInput {
     Link(String),
+    /// Brief for `task.create` (Create task… on the selection).
+    CreateTask(String),
     Offset(f64),
     /// How much Simplify vector simplifies, 0 (least) to 100 (most); see [`simplify_tolerance`].
     Simplify(f64),
@@ -57,6 +59,7 @@ pub(super) fn menu_input_dialog(app: &mut FigApp, ctx: &Context) {
     let t = Tokens::get(ctx);
     let title = match &input {
         MenuInput::Link(_) => i18n::command("text.link", "Create link"),
+        MenuInput::CreateTask(_) => i18n::command("task.create", "Create task"),
         MenuInput::Offset(_) => i18n::command("vector.offset", "Offset path"),
         MenuInput::Simplify(_) => i18n::command("vector.simplify", "Simplify vector"),
         MenuInput::MoveToPage => i18n::command("object.moveToPage", "Move to page"),
@@ -74,6 +77,20 @@ pub(super) fn menu_input_dialog(app: &mut FigApp, ctx: &Context) {
                     let ok = !url.trim().is_empty();
                     if (crate::widgets::button(ui, tr("Done"), true, ok).clicked() || enter) && ok {
                         action = Some(("text.link", json!({"url": url.trim()})));
+                    }
+                });
+            }
+            MenuInput::CreateTask(text) => {
+                crate::widgets::label(ui, tr("What should the agent do with the selection?"), t.text_secondary);
+                ui.add_space(4.0);
+                let field = crate::widgets::text_input(ui, egui::Id::unique("menu_input_create_task"), text, 280.0, "");
+                // Multi-line feel: grow a bit; Enter still submits when the field has text.
+                let enter = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+                let ok = !text.trim().is_empty();
+                ui.add_space(6.0);
+                ui.horizontal(|ui| {
+                    if (crate::widgets::button(ui, tr("Create task"), true, ok).clicked() || enter) && ok {
+                        action = Some(("task.create", json!({"text": text.trim()})));
                     }
                 });
             }
@@ -150,10 +167,14 @@ pub(super) fn menu_input_dialog(app: &mut FigApp, ctx: &Context) {
     });
     if let Some((id, params)) = action {
         let from_states = id == "motion.fromStates";
-        if let Some(out) = app.run(id, params)
-            && from_states
-        {
-            states_keyed(app, &out);
+        let create_task = id == "task.create";
+        if let Some(out) = app.run(id, params) {
+            if from_states {
+                states_keyed(app, &out);
+            }
+            if create_task {
+                crate::task_board::after_create(app, &out);
+            }
         }
     } else if open {
         app.ui.menu_input = Some(input);

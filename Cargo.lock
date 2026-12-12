@@ -3438,11 +3438,15 @@ dependencies = [
  "figcraft-render",
  "figcraft-text",
  "image",
+ "js-sys",
  "log",
  "serde",
  "serde_json",
  "toml",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
  "wat",
+ "web-sys",
  "web-time",
 ]
 

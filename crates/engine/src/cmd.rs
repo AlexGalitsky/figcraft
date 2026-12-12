@@ -21,6 +21,7 @@ pub mod proto_video;
 pub mod section;
 pub mod structure;
 pub mod styles;
+pub mod task;
 pub mod text;
 pub mod variables;
 pub mod variables_io;
@@ -111,6 +112,7 @@ fn registry() -> &'static Registry {
         list.extend(crate::codegen::specs());
         list.extend(crate::devinspect::specs());
         list.extend(crate::design_context::specs());
+        list.extend(task::specs());
         list.extend(crate::asset_handoff::specs());
         list.extend(crate::uno_export::specs());
         list.extend(crate::responsive::specs());

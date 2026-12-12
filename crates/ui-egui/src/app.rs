@@ -381,6 +381,7 @@ impl FigApp {
                 present::show(self, ui);
             }
             dialogs::show(self, &ctx);
+            crate::task_board::poll(self, &ctx);
             updates_ui::show(self, ui);
             // What went wrong while presenting (a widget's plugin failing) shows over it.
             self.toast_ui(&ctx);
@@ -401,6 +402,7 @@ impl FigApp {
             shortcuts::home_keys(self, &ctx);
             dialogs::keys(self, &ctx);
             dialogs::show(self, &ctx);
+            crate::task_board::poll(self, &ctx);
             updates_ui::show(self, ui);
             self.toast_ui(&ctx);
             windows::requests(self, &ctx);
@@ -603,6 +605,7 @@ impl FigApp {
         self.end_unwanted_text_preview(&ctx);
         self.end_pen_outside_design();
         dialogs::show(self, &ctx);
+        crate::task_board::poll(self, &ctx);
         updates_ui::show(self, ui);
         // A scrub that changed speed (the pointer moved up or down) says so at the bottom.
         if let Some(notice) = ctx.data_mut(|d| d.remove_temp::<&'static str>(widgets::scrub_notice_id())) {

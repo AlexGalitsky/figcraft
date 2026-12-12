@@ -218,7 +218,7 @@ pub fn invoke(app: &mut FigApp, id: &str) {
         "edit.findReplace" => app.ui.find = Some(Default::default()),
         // The Actions palette invokes commands without parameters. These values are edited in
         // Preferences; sending an empty object would either fail or silently reset a preference.
-        "pref.language" | "pref.userName" | "pref.publishServer" | "pref.nudge" => {
+        "pref.language" | "pref.userName" | "pref.publishServer" | "pref.taskBoardUrl" | "pref.nudge" => {
             app.run("app.preferences", json!({}));
         }
         // The file name in the left panel's header turns into its editor, the name selected.
@@ -228,6 +228,7 @@ pub fn invoke(app: &mut FigApp, id: &str) {
             app.ui.rename_file = true;
         }
         "text.link" => app.ui.menu_input = Some(crate::dialogs::MenuInput::Link(String::new())),
+        "task.create" => app.ui.menu_input = Some(crate::dialogs::MenuInput::CreateTask(String::new())),
         "vector.offset" => app.ui.menu_input = Some(crate::dialogs::MenuInput::Offset(0.0)),
         "vector.simplify" => app.ui.menu_input = Some(crate::dialogs::MenuInput::Simplify(crate::dialogs::SIMPLIFY_DEFAULT)),
         "object.moveToPage" => app.ui.menu_input = Some(crate::dialogs::MenuInput::MoveToPage),
@@ -603,10 +604,19 @@ pub fn popups(app: &mut FigApp, ctx: &egui::Context) {
                     close = true;
                 }
                 let has_sel = !ids.is_empty();
+                // Create task for the selection (browser and desktop): posts to the task board URL.
+                if has_sel && item(ui, tr("Create task…"), "", true, false, &t) {
+                    app.ui.menu_input = Some(crate::dialogs::MenuInput::CreateTask(String::new()));
+                    close = true;
+                }
                 // The agent, first for a selection: ask about it, or one of the quick requests.
                 #[cfg(not(target_arch = "wasm32"))]
                 if has_sel && crate::chat::context_menu(app, ui, &t) {
                     close = true;
+                }
+                #[cfg(target_arch = "wasm32")]
+                if has_sel {
+                    separator(ui);
                 }
                 // Sections in the selection add a contents toggle naming what it will do.
                 let section_toggle = app.session.doc().ok().and_then(|doc| {

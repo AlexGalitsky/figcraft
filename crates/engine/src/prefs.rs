@@ -114,6 +114,10 @@ pub struct Prefs {
     /// suggests it too): `wss://host/`, never with a key. [`live::DEFAULT_SERVER`] unless the user
     /// chose another; empty: online sharing is off (saved as empty, so it stays off).
     pub publish_server: String,
+    /// Where Create task (`task.create`) POSTs the selection and brief: an `http(s)` URL or a
+    /// same-origin path such as `/api/tasks`. Empty: Create task is off. Default `/api/tasks`.
+    #[serde(default = "default_task_board_url")]
+    pub task_board_url: String,
     /// Recently opened or saved files, newest first (File ▸ Open recent; at most
     /// [`cmd::file::MAX_RECENT`]).
     pub recent_files: Vec<String>,
@@ -260,6 +264,13 @@ fn read_agents<'de, D: serde::Deserializer<'de>>(d: D) -> std::result::Result<Ag
     Ok(serde_json::from_value(Value::deserialize(d)?).unwrap_or_default())
 }
 
+/// Default [`Prefs::task_board_url`]: same-origin bridge path (`task.create`).
+pub const DEFAULT_TASK_BOARD_URL: &str = "/api/tasks";
+
+fn default_task_board_url() -> String {
+    DEFAULT_TASK_BOARD_URL.into()
+}
+
 /// Recently run actions kept for the Actions palette (newest first).
 pub const MAX_RECENT_ACTIONS: usize = 5;
 
@@ -297,6 +308,7 @@ impl Default for Prefs {
             plugin_directory: None,
             plugin_rater: None,
             publish_server: live::DEFAULT_SERVER.into(),
+            task_board_url: default_task_board_url(),
             recent_files: Vec::new(),
             forgotten_recents: Vec::new(),
             open_files: Vec::new(),
